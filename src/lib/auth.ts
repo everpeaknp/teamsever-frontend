@@ -188,7 +188,13 @@ export async function login(email: string, password: string): Promise<void> {
     
     storeAuthData(authData);
   } catch (error: any) {
-    throw new Error(error.response?.data?.message || 'Login failed');
+    const err = new Error(error.response?.data?.message || 'Login failed') as Error & {
+      status?: number;
+      retryAfterSeconds?: number;
+    };
+    err.status = error.response?.status;
+    err.retryAfterSeconds = error.response?.data?.retryAfterSeconds;
+    throw err;
   }
 }
 

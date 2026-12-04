@@ -16,6 +16,7 @@ export interface GanttTask {
   status?: 'not-started' | 'in-progress' | 'completed' | 'on-hold';
   isMilestone?: boolean;
   isCollapsed?: boolean;
+  linkedTaskId?: string; // Space Task ID if linked
 }
 
 export interface WorkspaceMember {

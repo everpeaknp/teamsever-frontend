@@ -1,3 +1,7 @@
+export function getSpaceUrl(workspaceId: string, spaceId: string): string {
+  return `/workspace/${workspaceId}/spaces/${spaceId}`;
+}
+
 export function getManageWorkspaceHref(
   pathname: string,
   currentWorkspaceId: string | null,

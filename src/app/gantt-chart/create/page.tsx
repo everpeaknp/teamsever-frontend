@@ -129,14 +129,23 @@ export default function PersonalGanttPage() {
     init();
   }, []);
 
-  const tasks: GanttTask[] = (selectedChart?.tasks || []).map((task: any) => ({
+  const tasks: GanttTask[] = (selectedChart?.tasks || []).map((task: any) => {
+    const startDate = task.start || task.startDate || getTodayString();
+    // Backend stores start + duration (inclusive day count) and no end date.
+    const endDate =
+      task.end ||
+      task.endDate ||
+      (task.isMilestone
+        ? startDate
+        : addDays(startDate, Math.max((task.duration || 3) - 1, 0)));
+    return {
     _id: task.id || task._id,
     name: task.name,
     phase: task.phase || "",
     assignee: task.assignee || "",
     assigneeId: task.assigneeId,
-    startDate: task.start || task.startDate || getTodayString(),
-    endDate: task.end || task.endDate || addDays(getTodayString(), 3),
+    startDate,
+    endDate,
     duration: task.duration || 3,
     progress: task.progress || 0,
     dependsOn: task.dependsOn || [],
@@ -147,7 +156,8 @@ export default function PersonalGanttPage() {
     status: task.status || "not-started",
     isMilestone: task.isMilestone || false,
     isCollapsed: task.isCollapsed || false,
-  }));
+    };
+  });
 
   // Create starter tasks if chart is empty
   useEffect(() => {

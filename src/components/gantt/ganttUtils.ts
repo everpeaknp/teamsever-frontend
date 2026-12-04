@@ -1,5 +1,13 @@
 import { GanttTask } from './types';
 
+// Shared layout constants: the task table header and the timeline header
+// (month/year row + day/week row) must be the same total height so that
+// body row N starts at the same y position in both panes.
+export const GANTT_HEADER_HEIGHT = 73; // px, includes the 1px bottom border
+export const GANTT_ROW_HEIGHT = 40; // px per task row
+export const GANTT_ADD_LINK_ROW_HEIGHT = 32; // px, "Add a task / milestone" row under expanded parents (h-8)
+export const GANTT_BOTTOM_LINK_ROW_HEIGHT = 40; // px, bottom "Add a task / milestone" row (h-10)
+
 export function formatDate(dateStr: string): string {
   const parts = dateStr.split('-');
   const date = new Date(Date.UTC(+parts[0], +parts[1] - 1, +parts[2]));

@@ -46,10 +46,12 @@ export const DEFAULT_TASK_COLOR = '#3b82f6';
 
 // Status colors for "Color by Status" mode
 export const STATUS_COLORS: Record<string, string> = {
-  'not-started': '#9ca3af', // gray-400
-  'in-progress': '#3b82f6', // blue-600
-  'completed': '#10b981', // green-600
-  'on-hold': '#ef4444', // red-500
+  'not-started': '#94a3af', // gray (slate-400)
+  'open': '#94a3af', // gray (slate-400) - alias for not-started
+  'in-progress': '#3b82f6', // blue-500
+  'completed': '#22c55e', // green-500
+  'done': '#22c55e', // green-500 - alias for completed
+  'on-hold': '#f59e0b', // orange-500
 };
 
 // Stable assignee color palette (used for "Color by Assignee" mode)
@@ -103,7 +105,8 @@ export function getTaskDisplayColor(
   // Otherwise, apply color-by mode
   switch (colorByMode) {
     case 'status':
-      return STATUS_COLORS[task.status || 'not-started'] || STATUS_COLORS['not-started'];
+      const status = (task.status || 'not-started').toLowerCase();
+      return STATUS_COLORS[status] || STATUS_COLORS['not-started'];
     
     case 'assignee':
       if (task.assigneeId) {
@@ -163,4 +166,28 @@ export function hashString(str: string): number {
     hash = hash & hash; // Convert to 32-bit integer
   }
   return Math.abs(hash);
+}
+
+/**
+ * Get status color (for status dots in table)
+ */
+export function getStatusColor(status?: string): string {
+  const normalizedStatus = (status || 'not-started').toLowerCase();
+  return STATUS_COLORS[normalizedStatus] || STATUS_COLORS['not-started'];
+}
+
+/**
+ * Check if a status is completed
+ */
+export function isCompletedStatus(status?: string): boolean {
+  const normalizedStatus = (status || '').toLowerCase();
+  return normalizedStatus === 'completed' || normalizedStatus === 'done';
+}
+
+/**
+ * Check if a status is on hold
+ */
+export function isOnHoldStatus(status?: string): boolean {
+  const normalizedStatus = (status || '').toLowerCase();
+  return normalizedStatus === 'on-hold';
 }

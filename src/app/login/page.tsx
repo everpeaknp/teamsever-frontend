@@ -41,6 +41,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return; // prevent double submit
     setError('');
     setLoading(true);
 
@@ -72,7 +73,12 @@ export default function LoginPage() {
       const urlParams = new URLSearchParams(window.location.search);
       router.push(urlParams.get('redirect') || '/dashboard');
     } catch (err: any) {
-      setError(err.message || 'Invalid credentials');
+      if (err.status === 429 || err.retryAfterSeconds) {
+        const minutes = Math.max(1, Math.ceil((err.retryAfterSeconds || 900) / 60));
+        setError(`Too many failed attempts. Try again in ${minutes} minutes.`);
+      } else {
+        setError(err.message || 'Invalid credentials');
+      }
     } finally {
       setLoading(false);
     }

@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import { GanttTask, WorkspaceMember } from "./types";
-import { getVisibleTasks } from "./ganttUtils";
+import { getVisibleTasks, GANTT_HEADER_HEIGHT } from "./ganttUtils";
+import { getStatusColor as getColorFromTheme } from "./colorThemes";
 import {
   ChevronRight,
   ChevronDown,
@@ -40,6 +41,7 @@ interface GanttTaskTableProps {
   onTaskDuplicate: (taskId: string) => void;
   scrollContainerRef: React.RefObject<HTMLDivElement>;
   isReadOnly?: boolean;
+  canManageTasks?: boolean;
 }
 
 export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
@@ -51,7 +53,9 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
   onTaskDuplicate,
   scrollContainerRef,
   isReadOnly = false,
+  canManageTasks = true,
 }) => {
+  const canManage = !isReadOnly && canManageTasks;
   const [editingCell, setEditingCell] = useState<{
     taskId: string;
     field: string;
@@ -120,15 +124,14 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
   };
 
   const getStatusColor = (status?: string) => {
-    switch (status) {
-      case "in-progress":
-        return "text-blue-600";
-      case "completed":
-        return "text-green-600";
-      case "on-hold":
-        return "text-orange-600";
-      default:
-        return "text-gray-400";
+    const hexColor = getColorFromTheme(status);
+    // Convert hex to Tailwind text class for Circle icon
+    switch (hexColor) {
+      case "#3b82f6": return "text-blue-600"; // In Progress
+      case "#22c55e": return "text-green-600"; // Completed
+      case "#f59e0b": return "text-orange-600"; // On Hold
+      case "#94a3b8": return "text-gray-400"; // Open/Not Started
+      default: return "text-gray-400";
     }
   };
 
@@ -163,8 +166,8 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
   return (
     <div className="flex-1 overflow-auto" ref={scrollContainerRef}>
       {/* Header */}
-      <div className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200">
-        <div className="flex items-center h-10 text-xs font-semibold text-gray-700">
+      <div className="sticky top-0 z-10 bg-gray-50 border-b border-gray-200" style={{ height: GANTT_HEADER_HEIGHT }}>
+        <div className="flex items-center h-full text-xs font-semibold text-gray-700">
           <div className="w-[60px] px-2 border-r border-gray-200 flex-shrink-0">WBS</div>
           <div className="flex-1 min-w-[220px] px-2 border-r border-gray-200">Task Name</div>
           <div className="w-[140px] px-2 border-r border-gray-200 flex-shrink-0">Assigned</div>
@@ -178,6 +181,11 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
 
       {/* Task Rows */}
       <div>
+        {visibleTasks.length === 0 && (
+          <div className="px-4 py-8 text-sm text-gray-500 text-center border-b border-gray-100">
+            {canManage ? "No tasks yet. Add a task to get started." : "No tasks assigned to you yet."}
+          </div>
+        )}
         {visibleTasks.map((task) => {
           const depth = getTaskDepth(task);
           const hasChild = hasChildren(task._id);
@@ -263,7 +271,7 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
 
                 {/* Assigned */}
                 <div className="w-[140px] px-2 border-r border-gray-200 flex-shrink-0">
-                  {isReadOnly ? (
+                  {!canManage ? (
                     <div className="text-xs px-1 py-0.5">
                       {member ? (
                         <div className="flex items-center gap-1.5">
@@ -438,7 +446,7 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
 
                 {/* Actions Menu */}
                 <div className="w-[40px] flex-shrink-0 flex items-center justify-center">
-                  {!isReadOnly && (
+                  {canManage && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <Button
@@ -490,7 +498,7 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
               </div>
 
               {/* Add links under summary tasks */}
-              {hasChild && !task.isCollapsed && !isReadOnly && (
+              {hasChild && !task.isCollapsed && canManage && (
                 <div className="flex items-center h-8 text-sm border-b border-gray-100 bg-gray-50">
                   <div className="w-[60px] px-2 border-r border-gray-200 flex-shrink-0"></div>
                   <div
@@ -526,7 +534,7 @@ export const GanttTaskTable: React.FC<GanttTaskTableProps> = ({
         })}
 
         {/* Bottom Add Links */}
-        {!isReadOnly && (
+        {canManage && (
           <div className="flex items-center h-10 text-sm border-b border-gray-100 bg-white">
           <div className="w-[60px] px-2 border-r border-gray-200 flex-shrink-0"></div>
           <div className="flex-1 min-w-[220px] px-2 border-r border-gray-200 flex items-center gap-3">

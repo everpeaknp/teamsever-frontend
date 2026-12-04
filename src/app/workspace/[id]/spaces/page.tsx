@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { SpaceDirectory } from '@/components/space/SpaceDirectory';
 import { useWorkspaceStore } from '@/store/useWorkspaceStore';
@@ -16,6 +16,13 @@ export default function SpacesPage() {
   const openModal = useModalStore((state) => state.openModal);
   const { can } = usePermissions();
   const isCurrentWorkspace = hierarchy?.workspaceId === workspaceId;
+  
+  // Stabilize permission check for hydration: start false, update after mount
+  const [canCreateSpace, setCanCreateSpace] = useState(false);
+  
+  useEffect(() => {
+    setCanCreateSpace(can('create_space'));
+  }, [can]);
 
   useEffect(() => {
     if (workspaceId && !isCurrentWorkspace) {
@@ -35,7 +42,7 @@ export default function SpacesPage() {
       loading={!isCurrentWorkspace && (loading || !error)}
       error={!isCurrentWorkspace ? error : null}
       onRetry={retry}
-      canCreateSpace={can('create_space')}
+      canCreateSpace={canCreateSpace}
       onCreateSpace={() => {
         if (isCurrentWorkspace && hierarchy) {
           openModal('space', workspaceId, 'workspace', hierarchy.workspaceName);

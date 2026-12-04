@@ -22,6 +22,7 @@ import { useUIStore } from '@/store/useUIStore';
 import { useModalStore } from '@/store/useModalStore';
 import { usePermissions } from '@/store/useAuthStore';
 import { HierarchyItem } from '@/types/hierarchy';
+import { getSpaceUrl } from '@/lib/workspaceNavigation';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -148,7 +149,7 @@ export const HierarchyItemComponent = React.memo(function HierarchyItemComponent
 const getRoute = () => {
   switch (item.type) {
     case 'space':
-      return `/workspace/${workspaceId}/spaces/${item._id}`;
+      return getSpaceUrl(workspaceId, item._id);
 
     case 'folder':
       if (!parentSpaceId) return '#';

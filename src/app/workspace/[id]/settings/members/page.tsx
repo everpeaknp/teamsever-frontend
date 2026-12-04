@@ -64,6 +64,7 @@ interface Member {
   customRole?: ICustomRole | null;
   customRoleTitle?: string;
   canMarkTaskDone?: boolean;
+  accessLevel?: 'view' | 'edit';
 }
 
 export default function MembersPage() {
@@ -384,6 +385,26 @@ export default function MembersPage() {
       toast.success(canMarkTaskDone ? 'Done approval enabled' : 'Done approval disabled');
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || 'Failed to update permission';
+      toast.error(errorMessage);
+      setError(errorMessage);
+    } finally {
+      setUpdating(null);
+    }
+  };
+
+  const handleAccessLevelChange = async (userId: string, accessLevel: 'view' | 'edit') => {
+    try {
+      setUpdating(userId);
+      setError(null);
+      await api.patch(`/workspaces/${workspaceId}/members/${userId}`, { accessLevel });
+      setMembers((prev) =>
+        prev.map((member) =>
+          member._id === userId ? { ...member, accessLevel } : member
+        )
+      );
+      toast.success(accessLevel === 'edit' ? 'Can edit access granted' : 'Set to view only');
+    } catch (error: any) {
+      const errorMessage = error.response?.data?.message || 'Failed to update access level';
       toast.error(errorMessage);
       setError(errorMessage);
     } finally {
@@ -920,6 +941,7 @@ export default function MembersPage() {
                 <TableHead>Email</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead>Can Mark Done</TableHead>
+                <TableHead>Task Access</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -1017,6 +1039,31 @@ export default function MembersPage() {
                       </div>
                     ) : (
                       <span className="text-xs text-muted-foreground">Always allowed</span>
+                    )}
+                  </TableCell>
+
+                  {/* Task Access */}
+                  <TableCell>
+                    {member.isOwner ? (
+                      <span className="text-xs text-muted-foreground">Full access</span>
+                    ) : can('change_member_role') ? (
+                      <Select
+                        value={member.accessLevel === 'edit' ? 'edit' : 'view'}
+                        onValueChange={(value) => handleAccessLevelChange(member._id, value as 'view' | 'edit')}
+                        disabled={updating === member._id}
+                      >
+                        <SelectTrigger className="h-8 w-[130px] text-xs">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="view">View only</SelectItem>
+                          <SelectItem value="edit">Can edit</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        {member.accessLevel === 'edit' ? 'Can edit' : 'View only'}
+                      </span>
                     )}
                   </TableCell>
 
@@ -1118,6 +1165,25 @@ export default function MembersPage() {
                     onCheckedChange={(checked) => handleDoneApprovalToggle(member._id, checked)}
                     disabled={!can('change_member_role') || updating === member._id}
                   />
+                </div>
+              )}
+
+              {!member.isOwner && can('change_member_role') && (
+                <div className="mt-3 flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">Task access</span>
+                  <Select
+                    value={member.accessLevel === 'edit' ? 'edit' : 'view'}
+                    onValueChange={(value) => handleAccessLevelChange(member._id, value as 'view' | 'edit')}
+                    disabled={updating === member._id}
+                  >
+                    <SelectTrigger className="h-8 w-[130px] text-xs">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="view">View only</SelectItem>
+                      <SelectItem value="edit">Can edit</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
               )}
             </div>

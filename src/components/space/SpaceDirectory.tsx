@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { AlertCircle, ArrowLeft, ChevronRight, Folder, Layers3, ListChecks, Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getSpaceUrl } from '@/lib/workspaceNavigation';
 
 export interface SpaceSummary {
   _id: string;
@@ -132,7 +133,7 @@ export function SpaceDirectory({
             return (
               <Link
                 key={space._id}
-                href={`/workspace/${workspaceId}/spaces/${space._id}`}
+                href={getSpaceUrl(workspaceId, space._id)}
                 className="group flex min-h-0 min-w-0 flex-col rounded-xl border bg-card p-3.5 transition-colors hover:border-primary/50 hover:bg-muted/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary sm:min-h-40 sm:p-5"
               >
                 <div className="flex min-w-0 items-start gap-3">

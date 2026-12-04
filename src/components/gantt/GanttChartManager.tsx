@@ -19,7 +19,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { Plus, MoreVertical, Pencil, Trash2, ChevronDown } from 'lucide-react';
+import { Plus, MoreVertical, Pencil, Trash2, ChevronDown, Link2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { api } from '@/lib/axios';
 
@@ -28,6 +28,10 @@ export interface GanttChartData {
   workspace: string;
   title: string;
   skipWeekends: boolean;
+  teamMembers?: string[]; // Optional array of plain name strings
+  linkedSpace?: string; // Space ID if linked
+  linkedList?: string; // List ID if linked
+  syncEnabled?: boolean; // Whether auto-sync is enabled
   tasks: Array<{
     id: string;
     name: string;
@@ -136,8 +140,17 @@ export function GanttChartManager({
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="outline" size="sm" className="h-9 gap-2 min-w-[200px] justify-between">
-            <span className="truncate flex-1 text-left text-sm">
-              {selectedChart ? selectedChart.title : 'Select a Chart'}
+            <span className="truncate flex-1 text-left text-sm flex items-center gap-2">
+              {selectedChart ? (
+                <>
+                  {selectedChart.title}
+                  {selectedChart.linkedSpace && (
+                    <Link2 className="h-3 w-3 text-blue-600 dark:text-blue-400" />
+                  )}
+                </>
+              ) : (
+                'Select a Chart'
+              )}
             </span>
             <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
           </Button>
@@ -154,7 +167,12 @@ export function GanttChartManager({
                 onClick={() => onSelectChart(chart._id)}
                 className="cursor-pointer justify-between group"
               >
-                <span className="truncate flex-1">{chart.title}</span>
+                <span className="truncate flex-1 flex items-center gap-2">
+                  {chart.title}
+                  {chart.linkedSpace && (
+                    <Link2 className="h-3 w-3 text-blue-600 dark:text-blue-400" aria-label="Linked to Space" />
+                  )}
+                </span>
                 {selectedChartId === chart._id && (
                   <div className="h-2 w-2 rounded-full bg-primary shrink-0" />
                 )}
